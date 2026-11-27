@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TAPETUM</title>
+<meta name="theme-color" content="#141414">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TAPETUM">
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--ink:#f3f3f3;--muted:#a3a3a3;--red:#e5383b;--green:#46d369;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(#000c,#0000)}
+header.solid{background:#141414f2}
+.logo{font-weight:900;font-size:1.45rem;letter-spacing:.12em;color:var(--red);margin-right:auto}
+.ib{background:#0006;border:1px solid #fff3;border-radius:999px;padding:7px 11px;font-size:.85rem}
+select.ib{max-width:108px}
+#search{display:none;width:100%;padding:8px 14px}
+#search.on{display:block}
+#search input{width:100%;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:11px 14px;font-size:1rem}
+.hero{position:relative;height:72vh;min-height:420px;background:#000 center/cover no-repeat;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,var(--bg))}
+.hero .in{position:relative;z-index:1;padding:0 16px 22px;width:100%}
+.hero h2{margin:0 0 8px;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1.05;font-weight:800;text-shadow:0 2px 12px #000a}
+.hero p{margin:0 0 14px;color:#ddd;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}
+.play{background:#fff;color:#000;font-weight:700;border-radius:6px;padding:11px 22px}
+.row{margin:22px 0 0}
+.row h3{margin:0 0 8px 14px;font-size:1.05rem}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.poster{flex:0 0 auto;width:112px;aspect-ratio:2/3;border-radius:6px;background:#2a2a2a center/cover;scroll-snap-align:start;position:relative;overflow:hidden}
+.poster span{position:absolute;inset:auto 0 0;padding:20px 6px 6px;font-size:.72rem;background:linear-gradient(#0000,#000d)}
+.poster.noimg{display:flex;align-items:center;padding:8px;font-size:.8rem;color:var(--muted)}
+#grid{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:120px 14px 40px}
+#grid .poster{width:100%}
+.msg{padding:130px 18px 0;color:var(--muted);text-align:center}
+.err{color:#ff7b7b}
+.setup{padding:30vh 22px 0;max-width:460px;margin:0 auto}
+.setup .logo{font-size:2rem;display:block;margin-bottom:14px}
+.setup p{color:var(--muted);line-height:1.5}
+.setup input{width:100%;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:13px;margin:8px 0 12px}
+.setup button{width:100%;background:var(--red);border-radius:8px;padding:13px;font-weight:700}
+.setup a{color:#fff}
+#sheet{position:fixed;inset:0;z-index:40;display:none;background:#000a}
+#sheet.on{display:block}
+.card{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--panel);border-radius:14px 14px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.card .bd{height:190px;background:#000 center/cover}
+.card .bd::after{content:"";display:block;height:100%;background:linear-gradient(#0000 40%,var(--panel))}
+.x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:#000a;font-size:1.1rem;z-index:2}
+.card .body{padding:0 16px}
+.card h2{margin:-30px 0 4px;position:relative;font-size:1.5rem}
+.meta{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.meta b{color:var(--green)}
+.ov{font-size:.92rem;line-height:1.5;color:#ddd}
+.grp{margin-top:16px}
+.grp h4{margin:0 0 8px;font-size:.9rem;color:var(--muted)}
+.grp.free h4{color:var(--green)}
+.logos{display:flex;flex-wrap:wrap;gap:10px}
+.pv{width:56px;text-align:center;font-size:.62rem;color:var(--muted)}
+.pv img{width:56px;height:56px;border-radius:12px;display:block;margin-bottom:3px}
+.link{display:inline-block;margin-top:18px;color:#fff;font-size:.9rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{background:#fff;color:#000;font-weight:700;border-radius:6px;padding:10px 16px;font-size:.9rem;text-decoration:none;display:inline-block}
+.btn.alt{background:#333;color:#fff}
+#player{margin-top:14px}
+#player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+#free{padding-top:112px}
+.fw{padding:0 14px 14px}
+.fw input{width:100%;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:11px 14px;font-size:1rem}
+.fw p{color:var(--muted);font-size:.8rem;margin:8px 0 0}
+#fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 40px}
+#fgrid .poster{width:100%;aspect-ratio:3/4}
+#pl{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center}
+#pl.on{display:flex}
+#pl iframe{width:100%;aspect-ratio:16/9;border:0;max-height:100vh}
+footer{padding:30px 16px 40px;font-size:.72rem;color:#777}
+footer button{background:none;color:#999;text-decoration:underline;padding:0;font-size:.72rem}
+</style>
+</head>
+<body>
+<header id="hdr" hidden>
+  <div class="logo">TAPETUM</div>
+  <select class="ib" id="region" aria-label="Country">
+    <option value="US">United States</option><option value="GB">United Kingdom</option>
+    <option value="CA">Canada</option><option value="AU">Australia</option>
+    <option value="DE">Germany</option><option value="FR">France</option>
+    <option value="ES">Spain</option><option value="IN">India</option>
+    <option value="BR">Brazil</option><option value="MX">Mexico</option>
+    <option value="JP">Japan</option><option value="PH">Philippines</option>
+    <option value="BD">Bangladesh</option>
+  </select>
+  <button class="ib" id="fbtn">Free movies</button>
+  <button class="ib" id="sbtn" aria-label="Search">Search</button>
+  <div id="search"><input id="q" type="search" placeholder="Search movies" aria-label="Search movies"></div>
+</header>
+
+<div id="setup" class="setup" hidden>
+  <span class="logo">TAPETUM</span>
+  <p>Paste your free TMDB key (API Read Access Token or API Key) to start. It stays on this phone only.</p>
+  <input id="key" type="password" placeholder="TMDB key" autocomplete="off">
+  <button id="savekey">Save key</button>
+</div>
+
+<main id="app" hidden>
+  <div id="home"></div>
+  <div id="grid"></div>
+  <div id="free" style="display:none">
+    <div class="fw"><input id="fq" type="search" placeholder="Search free movies" aria-label="Search free movies"><p>Free full movies you can watch right here. Public-domain and freely shared films from the Internet Archive, mostly classics.</p></div>
+    <div id="fgrid"></div>
+  </div>
+  <div id="msg" class="msg" hidden></div>
+  <footer>Movie data from TMDB. Streaming availability from JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.<br><button id="resetkey">Change API key</button></footer>
+</main>
+
+<div id="pl"><button class="x" id="plx" aria-label="Close">✕</button><iframe id="plf" allowfullscreen allow="fullscreen"></iframe></div>
+<div id="sheet"><div class="card" id="card"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const BASE = "https://api.themoviedb.org/3", I = "https://image.tmdb.org/t/p/";
+let key = "", region = "US", timer;
+try { key = localStorage.getItem("tmdb_key") || ""; region = localStorage.getItem("tmdb_region") || "US"; } catch (e) {}
+$("region").value = region;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function api(path, p = {}) {
+  const u = new URL(BASE + path), h = {};
+  if (key.length > 40) h.Authorization = "Bearer " + key; else u.searchParams.set("api_key", key);
+  for (const k in p) u.searchParams.set(k, p[k]);
+  const r = await fetch(u, { headers: h });
+  if (r.status === 401) throw new Error("TMDB rejected the key. Tap 'Change API key' at the bottom and try again.");
+  if (!r.ok) throw new Error("TMDB request failed (" + r.status + ").");
+  return r.json();
+}
+
+const posterEl = m => m.poster_path
+  ? `<div class="poster" data-id="${m.id}" style="background-image:url(${I}w342${m.poster_path})" role="button" aria-label="${esc(m.title)}"></div>`
+  : `<div class="poster noimg" data-id="${m.id}" role="button">${esc(m.title)}</div>`;
+const cache = {};
+
+function start() {
+  $("setup").hidden = !!key; $("app").hidden = !key; $("hdr").hidden = !key;
+  if (key) loadHome();
+}
+
+async function loadHome() {
+  $("home").innerHTML = `<p class="msg">Loading…</p>`;
+  try {
+    const D = "/discover/movie", L = c => ({ with_original_language: c, sort_by: "popularity.desc", "vote_count.gte": 5 });
+    const rows = [
+      ["Trending this week", "/trending/movie/week"],
+      ["Bangla movies", D, L("bn")],
+      ["Bollywood (Hindi)", D, L("hi")],
+      ["Tamil", D, L("ta")],
+      ["Telugu", D, L("te")],
+      ["Malayalam", D, L("ml")],
+      ["Popular", "/movie/popular"],
+      ["Top rated", "/movie/top_rated"],
+      ["Coming soon", "/movie/upcoming"]
+    ];
+    const data = await Promise.all(rows.map(r => api(r[1], r[2] || {}).catch(() => ({ results: [] }))));
+    data.forEach(d => d.results.forEach(m => cache[m.id] = m));
+    const h = data[0].results.find(m => m.backdrop_path) || data[0].results[0];
+    $("home").innerHTML =
+      `<section class="hero" style="background-image:url(${I}w780${h.backdrop_path || ""})"><div class="in"><h2>${esc(h.title)}</h2><p>${esc(h.overview)}</p><button class="play" data-id="${h.id}">Where to watch</button></div></section>` +
+      rows.map((r, i) => !data[i].results.length ? "" : `<section class="row"><h3>${r[0]}</h3><div class="strip">${data[i].results.map(posterEl).join("")}</div></section>`).join("");
+  } catch (e) { $("home").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-id]");
+  if (t) openSheet(cache[t.dataset.id]);
+});
+addEventListener("scroll", () => $("hdr").classList.toggle("solid", scrollY > 40), { passive: true });
+
+async function openSheet(m) {
+  if (!m) return;
+  $("sheet").classList.add("on"); document.body.style.overflow = "hidden";
+  const yr = (m.release_date || "").slice(0, 4);
+  const head = `<button class="x" id="close" aria-label="Close">✕</button>
+    <div class="bd" style="background-image:url(${I}w780${m.backdrop_path || m.poster_path || ""})"></div>
+    <div class="body"><h2>${esc(m.title)}</h2>
+    <div class="meta">${m.vote_average ? `<b>${Math.round(m.vote_average * 10)}% rating</b> · ` : ""}${esc(yr)}</div>
+    <p class="ov">${esc(m.overview || "No description available.")}</p>
+    <div class="btns"><button class="btn" id="trl">▶ Trailer</button><a class="btn alt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.title + " " + yr + " full movie")}">Find full movie on YouTube</a></div>
+    <div id="player"></div><div id="prov"><p class="meta">Checking availability…</p></div></div>`;
+  $("card").innerHTML = head; $("card").scrollTop = 0;
+  $("trl").onclick = async () => {
+    const pl = $("player"); pl.innerHTML = `<p class="meta">Loading trailer…</p>`;
+    try {
+      const v = (await api(`/movie/${m.id}/videos`)).results.filter(x => x.site === "YouTube");
+      const t = v.find(x => x.type === "Trailer") || v[0];
+      pl.innerHTML = t ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(t.key)}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : `<p class="meta">No trailer found for this movie.</p>`;
+    } catch (e) { pl.innerHTML = `<p class="meta err">${esc(e.message)}</p>`; }
+  };
+  try {
+    const d = await api(`/movie/${m.id}/watch/providers`);
+    const r = d.results[region];
+    const G = [["free", "Watch free", 1], ["ads", "Free with ads", 1], ["flatrate", "Included with a subscription"], ["rent", "Rent"], ["buy", "Buy"]];
+    const out = G.filter(g => r && r[g[0]] && r[g[0]].length).map(g =>
+      `<div class="grp ${g[2] ? "free" : ""}"><h4>${g[1]}</h4><div class="logos">${r[g[0]].map(p =>
+        `<div class="pv"><img src="${I}w92${p.logo_path}" alt="" loading="lazy">${esc(p.provider_name)}</div>`).join("")}</div></div>`).join("");
+    const name = $("region").selectedOptions[0].text;
+    $("prov").innerHTML = out
+      ? out + (r.link ? `<a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">Open full list for ${esc(name)}</a>` : "")
+      : `<p class="meta" style="margin-top:16px">Not listed on any streaming, rental, or purchase service in ${esc(name)}. Try another country.</p>`;
+  } catch (e) { $("prov").innerHTML = `<p class="meta err">${esc(e.message)}</p>`; }
+}
+function closeSheet() { $("sheet").classList.remove("on"); document.body.style.overflow = ""; }
+$("sheet").onclick = e => { if (e.target.id === "sheet" || e.target.closest("#close")) closeSheet(); };
+
+$("sbtn").onclick = () => {
+  if (freeOn) $("fbtn").onclick();
+  const on = $("search").classList.toggle("on");
+  if (on) $("q").focus(); else { $("q").value = ""; showSearch(""); }
+};
+$("q").oninput = () => { clearTimeout(timer); timer = setTimeout(() => showSearch($("q").value.trim()), 350); };
+async function showSearch(q) {
+  const g = $("grid"), m = $("msg");
+  $("home").style.display = q ? "none" : "";
+  g.style.display = "none"; m.hidden = true;
+  if (!q) return;
+  try {
+    const d = await api("/search/movie", { query: q, include_adult: "false" });
+    if (!d.results.length) { m.textContent = "No movies found. Try a different title."; m.className = "msg"; m.hidden = false; return; }
+    d.results.forEach(x => cache[x.id] = x);
+    g.innerHTML = d.results.map(posterEl).join(""); g.style.display = "grid";
+  } catch (e) { m.textContent = e.message; m.className = "msg err"; m.hidden = false; }
+}
+
+$("region").onchange = () => { region = $("region").value; try { localStorage.setItem("tmdb_region", region); } catch (e) {} };
+$("savekey").onclick = () => {
+  const v = $("key").value.trim(); if (!v) return;
+  key = v; try { localStorage.setItem("tmdb_key", v); } catch (e) {}
+  start();
+};
+$("resetkey").onclick = () => { key = ""; try { localStorage.removeItem("tmdb_key"); } catch (e) {} start(); };
+
+let freeOn = false, ft;
+async function loadFree(q) {
+  const g = $("fgrid"); g.innerHTML = `<p class="meta" style="grid-column:1/-1;color:#a3a3a3">Loading…</p>`;
+  try {
+    const p = new URLSearchParams({ q: "collection:feature_films AND mediatype:movies" + (q ? ` AND title:(${q.replace(/[^\w\s]/g, " ")})` : ""), rows: 30, output: "json" });
+    p.append("sort[]", "downloads desc"); ["identifier", "title", "year"].forEach(f => p.append("fl[]", f));
+    const r = await fetch("https://archive.org/advancedsearch.php?" + p);
+    if (!r.ok) throw new Error("Could not load free movies (" + r.status + ").");
+    const docs = (await r.json()).response.docs;
+    g.innerHTML = docs.length ? docs.map(d => `<div class="poster" data-aid="${esc(d.identifier)}" style="background-image:url(https://archive.org/services/img/${encodeURIComponent(d.identifier)})" role="button" aria-label="${esc(d.title)}"><span>${esc(d.title)}${d.year ? " (" + esc(d.year) + ")" : ""}</span></div>`).join("")
+      : `<p class="meta" style="grid-column:1/-1;color:#a3a3a3">No free movies found. Try another title.</p>`;
+  } catch (e) { g.innerHTML = `<p class="meta err" style="grid-column:1/-1">${esc(e.message)}</p>`; }
+}
+$("fbtn").onclick = () => {
+  freeOn = !freeOn;
+  $("free").style.display = freeOn ? "block" : "none";
+  $("home").style.display = freeOn ? "none" : "";
+  $("grid").style.display = "none"; $("msg").hidden = true;
+  $("search").classList.remove("on");
+  $("fbtn").textContent = freeOn ? "Home" : "Free movies";
+  if (freeOn) { scrollTo(0, 0); loadFree($("fq").value.trim()); }
+};
+$("fq").oninput = () => { clearTimeout(ft); ft = setTimeout(() => loadFree($("fq").value.trim()), 400); };
+$("fgrid").onclick = e => {
+  const t = e.target.closest("[data-aid]"); if (!t) return;
+  $("plf").src = "https://archive.org/embed/" + encodeURIComponent(t.dataset.aid);
+  $("pl").classList.add("on");
+};
+$("plx").onclick = () => { $("pl").classList.remove("on"); $("plf").src = "about:blank"; };
+start();
+</script>
+</body>
+</html>
